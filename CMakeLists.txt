@@ -43,6 +43,13 @@ if(MICROLOG_BUILD_TESTS)
     add_executable(microlog_test tests/test_all.c)
     target_link_libraries(microlog_test PRIVATE microlog)
     add_test(NAME microlog_test COMMAND microlog_test)
+    foreach(size IN ITEMS 3 6)
+        add_executable(microlog_hexdump_${size} src/mlog.c tests/test_hexdump_small.c)
+        target_include_directories(microlog_hexdump_${size} PRIVATE include)
+        target_compile_definitions(microlog_hexdump_${size} PRIVATE MLOG_BUF_SIZE=${size})
+        set_target_properties(microlog_hexdump_${size} PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+        add_test(NAME microlog_hexdump_${size} COMMAND microlog_hexdump_${size})
+    endforeach()
 endif()
 
 install(TARGETS microlog

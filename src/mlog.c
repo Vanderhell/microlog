@@ -321,22 +321,17 @@ void mlog_hexdump(mlog_t *log, mlog_level_t level, const char *tag,
 
     const unsigned char *p = (const unsigned char *)data;
     char hex_buf[MLOG_BUF_SIZE];
-    int pos = 0;
+    static const char digits[] = "0123456789ABCDEF";
+    size_t pos = 0u;
 
-    /* Cap to what fits: 3 chars per byte ("XX ") */
-    uint16_t max_bytes = (MLOG_BUF_SIZE - 1) / 3;
+    /* Each byte uses two hex digits, plus spaces only between bytes. */
+    const uint16_t max_bytes = (uint16_t)(MLOG_BUF_SIZE / 3u);
     if (len > max_bytes) len = max_bytes;
 
-    for (uint16_t i = 0; i < len; i++) {
-        if (pos + 3 >= (int)sizeof(hex_buf)) break;
-        int n = snprintf(hex_buf + pos, (size_t)(sizeof(hex_buf) - (size_t)pos),
-                         "%02X ", p[i]);
-        if (n > 0) pos += n;
-    }
-
-    /* Remove trailing space */
-    if (pos > 0 && hex_buf[pos - 1] == ' ') {
-        pos--;
+    for (uint16_t i = 0u; i < len; ++i) {
+        if (i != 0u) hex_buf[pos++] = ' ';
+        hex_buf[pos++] = digits[p[i] >> 4u];
+        hex_buf[pos++] = digits[p[i] & 0x0Fu];
     }
     hex_buf[pos] = '\0';
 
