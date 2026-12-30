@@ -556,7 +556,7 @@ TEST(test_backend_context) {
 TEST(test_set_level_null) {
     /* Should use global, not crash */
     mlog_set_level(NULL, MLOG_ERROR);
-    mlog_t *g = mlog_global();
+    const mlog_t *g = mlog_global();
     ASSERT_EQ(MLOG_ERROR, g->global_level);
     /* Reset */
     mlog_set_level(NULL, MLOG_TRACE);
